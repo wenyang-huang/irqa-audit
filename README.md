@@ -1,0 +1,131 @@
+# IRQA-Benchmark-Audit
+
+Replication package for a protocol-sensitivity analysis of image-retargeting
+quality assessment (IRQA), plus a **reporting standard (R1–R8)** and an
+**audit tool** that enforces it.
+
+The claim this package supports is not "we propose a better metric". It is:
+
+> On two public IRQA benchmarks, the same objective metric can change sign, and
+> six of eight commonly used metrics cannot be distinguished from a random
+> ranking. Most of this instability is invisible because the reporting protocol
+> is not specified. We give a protocol that makes it visible, and a tool that
+> checks compliance with it.
+
+## What is here
+
+| Path | Contents |
+|---|---|
+| `code/` | All analysis code (pure Python + numpy/scipy; CPU only, no training) |
+| `code/irqa_report.py` | `compute` → standard report; `audit` → R1–R8 + L1–L3 checker |
+| `code/make_card.py` | Builds a filled report card from the produced artifacts |
+| `derived/` | Derived numeric tables (distances, per-image τ, votes) |
+| `figs/` | Figure 1 (two-library comparison) as PDF + PNG |
+| `fetch_data.py` | Downloads and **SHA-256 verifies** the upstream datasets |
+| `reproduce.sh` | One command, full chain |
+| `NOTICE.md` | Data provenance and why no images are redistributed |
+
+## Quick start
+
+```bash
+pip install -r requirements.txt && python fetch_data.py --check && bash reproduce.sh
+```
+
+If the datasets are not present yet, `python fetch_data.py --download` first
+(≈ 590 MB). Every file is verified against a pinned SHA-256; the scripts refuse
+to run on a hash mismatch, so a reproduction cannot silently use a different
+version of the data.
+
+## Data is not redistributed, and why
+
+Neither RetargetMe nor NRID ships an explicit licence (no `LICENSE` file inside
+the archives; no terms-of-use paragraph on the download pages — see
+`NOTICE.md` for the check that was performed). Absent a licence, the safe
+reading is *all rights reserved*, so this package **ships no images and no
+third-party `.mat` files**. What it ships is:
+
+- our own code (MIT, see `LICENSE`);
+- our own **derived measurements** — metric distances computed by us, per-image
+  Kendall τ, and transcribed aggregate vote counts (CC BY 4.0, see
+  `LICENSE-DATA`), with attribution and a takedown clause;
+- a downloader + checksum manifest so the raw data can be re-obtained from the
+  original authors' servers.
+
+## What the code reproduces
+
+| Quantity | Value | Reference |
+|---|---|---|
+| CL pooled pairwise agreement (vs. published distances) | **0.894** (0.894–0.913 across 3 distance formulations) | `objData_CL` |
+| CL mean per-image Kendall τ | **0.788** | `objData_CL` |
+| CL vs. subjective, mean τ / sd | **−0.095 / 0.291** | paper Table 6(a): −0.068 / 0.301 |
+| Max deviation from the published value | **0.027** (tolerance 0.10 ≈ 2 s.e.) | — |
+| Within-image dynamic range, ours / reference | **1.37** (reference 1.53) | `objData_CL` |
+
+EH (edge histogram) is **not** reproduced. Its pooled agreement stays at
+0.61–0.62 across 23 implementation variants, and the reference EH has a
+within-image dynamic range of only 0.435 — it has almost no discriminative
+power to begin with. The exclusion is recorded with a reason in the report card
+and is checked by the audit tool, so it cannot be quietly dropped.
+
+## Reporting standard R1–R8
+
+| ID | Requirement |
+|---|---|
+| R1 | Declare the aggregation scheme; report at least two (per-image mean τ, pooled agreement, pooled τ) |
+| R2 | Report bootstrap CIs resampled **by image**, not by operator pair |
+| R3 | Report a random-ranking baseline and test significance against it |
+| R4 | Report the subjective protocol: reference visibility, raters, votes per pair, tie handling |
+| R5 | For cross-library claims, state whether the two designs are commensurable |
+| R6 | Give code URL, data URL, and random seed |
+| R7 | Report subjective reliability (split-half + Spearman-Brown) and the resulting correlation ceiling |
+| R8 | Report the number of items n, and describe its effect via a standardised effect size — not via CI width |
+
+## Implementation validation L1–L3
+
+R1–R8 check *how you report*. L1–L3 check *whether the metric implementation is
+right* — a perfectly reported number can come from a broken implementation.
+
+| Level | Check | Pass criterion |
+|---|---|---|
+| L1 | Rank agreement with the reference implementation | pooled agreement ≥ 0.80 over ≥ 100 pairs |
+| L2 | Reproduction of a published value | max abs deviation ≤ stated tolerance ≤ 0.10 |
+| L3 | Within-image dynamic range vs. reference | ratio in [0.6, 1.6]; otherwise the metric must be excluded with a written reason |
+
+Try it on the included card:
+
+```bash
+cd code && python irqa_report.py audit --card out/report_card_irqa.json
+```
+
+```
+R 8 / 8  |  L 2 / 2  |  1 metric(s) used
+
+  All items present: the report satisfies R1-R8 and every metric used
+  passes L1-L3. Reproducible and comparable.
+```
+
+Exit code is 0 on pass and 1 on any missing item, so the checker can gate CI:
+
+```bash
+cd code && python irqa_report.py audit --card out/report_card_irqa.json || exit 1
+```
+
+A metric that is used must pass all three levels; a metric that is *not* used
+must carry a non-empty `excluded_reason`. Omitting the field is a failure, which
+is the point: the tool exists to stop "silently drop the metric that disagreed".
+
+## Known limitations
+
+- Only one metric survives L1–L3 (CL). BDS/BDW, SIFTflow, EMD are **not**
+  reimplemented; that is stated as a limitation rather than papered over with
+  look-alike implementations.
+- The library effect and the implementation effect (same operator name,
+  different implementation across the two datasets) cannot be separated on this
+  data.
+- NRID's per-rater votes are unavailable, so split-half reliability is computed
+  for RetargetMe only.
+
+## Licence
+
+Code: MIT (`LICENSE`). Derived data: CC BY 4.0 (`LICENSE-DATA`).
+Upstream datasets: see `NOTICE.md`.

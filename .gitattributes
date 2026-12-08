@@ -1,0 +1,15 @@
+# 仓库内一律存 LF；否则 Windows 上 checkout 出 CRLF 的 reproduce.sh，
+# 在 Linux / macOS 用 bash 执行会直接报错（\r: command not found）。
+* text=auto eol=lf
+
+*.sh    text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.cff   text eol=lf
+*.csv   text eol=lf
+*.txt   text eol=lf
+
+*.png   binary
+*.pdf   binary
+*.zip   binary

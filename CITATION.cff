@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite it as below."
+title: "IRQA-Benchmark-Audit: protocol-sensitive evaluation of image-retargeting quality metrics"
+version: "1.0.0"
+date-released: "2026-12-08"
+license: MIT
+url: "https://github.com/wenyang-huang/irqa-audit"
+authors:
+  - family-names: "Huang"
+    given-names: "Wenyang"
+    affiliation: "Guangxi University, Nanning, China"
+keywords:
+  - image retargeting
+  - quality assessment
+  - benchmark
+  - reproducibility
+  - reporting standard
+references:
+  - type: article
+    title: "A Comparative Study of Image Retargeting"
+    authors:
+      - family-names: Rubinstein
+        given-names: Michael
+      - family-names: Gutierrez
+        given-names: Diego
+      - family-names: Sorkine
+        given-names: Olga
+      - family-names: Shamir
+        given-names: Ariel
+    journal: "ACM Transactions on Graphics"
+    volume: 29
+    issue: 6
+    year: 2010
+  - type: article
+    title: "Objective Quality Assessment for Image Retargeting Based on Perceptual Geometric Distortion and Information Loss"
+    authors:
+      - family-names: Hsu
+        given-names: Chih-Chung
+      - family-names: Lin
+        given-names: Chia-Wen
+      - family-names: Fang
+        given-names: Yuming
+      - family-names: Lin
+        given-names: Weisi
+    journal: "IEEE Journal of Selected Topics in Signal Processing"
+    volume: 8
+    issue: 3
+    start: 377
+    end: 389
+    year: 2014

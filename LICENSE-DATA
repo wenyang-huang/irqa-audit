@@ -1,0 +1,24 @@
+Derived data licence
+====================
+
+The derived numeric values under `derived/` (metric distances, per-image Kendall
+tau, summary statistics, and the transcribed aggregate vote counts) are licensed
+under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+
+  https://creativecommons.org/licenses/by/4.0/
+
+Under CC BY 4.0 you may copy, redistribute and adapt these values, provided that
+you attribute both this repository and the authors of the original datasets.
+
+Additional restrictions (these take precedence over CC BY 4.0 where they apply):
+
+1. This repository claims no rights in these values beyond those held by the
+   authors of the original datasets.
+2. The values are licensed for the purpose of checking the conclusions of this
+   work, and may not be used to reconstruct or replace the original datasets.
+3. If an author of an original dataset objects, the affected files will be
+   removed in the next release.
+
+The original datasets (images and third-party `.mat` files) are outside the scope
+of this licence and remain the property of their respective authors. This
+repository does not redistribute them; see NOTICE.md.

@@ -1,0 +1,82 @@
+{
+  "R1_aggregation": {
+    "answered": true,
+    "schemes_reported": [
+      "per_image_tau_mean",
+      "pooled_pairwise_agreement",
+      "pooled_tau"
+    ],
+    "note": "All three aggregation schemes reported; EMD changes rank between the per-image and the pooled scheme"
+  },
+  "R2_uncertainty": {
+    "answered": true,
+    "ci_reported": true,
+    "resample_unit": "image (n=37)",
+    "note": "2000 bootstrap resamples, resampling unit = image; operator pairs are not resampled"
+  },
+  "R3_baseline": {
+    "answered": true,
+    "random_baseline_reported": true,
+    "note": "Permutation null: distance vector permuted independently within each image; Bonferroni correction"
+  },
+  "R4_protocol": {
+    "answered": true,
+    "reference_visible": true,
+    "n_raters": 210,
+    "votes_per_pair": 9,
+    "note": "2AFC linked-pair design; 21 raters x 12 comparisons = 252 votes per image, 9324 votes in total; ties are not forced to be broken and are handled as intervals"
+  },
+  "R5_commensurability": {
+    "answered": true,
+    "design_type": "crossed (RetargetMe 37img x 8op subset; NRID 35img x 5op complete)",
+    "note": "NRID is a fully crossed design, so per-image tau is defined; CUHK is sparse and non-crossed, so the two designs are not commensurable"
+  },
+  "R6_reproducibility": {
+    "answered": true,
+    "code_url": "https://github.com/wenyang-huang/irqa-audit",
+    "data_url": "https://doi.org/10.5281/zenodo.<id>",
+    "seed": 42,
+    "note": "Distance matrices and per-image tau are archived in full; raw images are not archived but downloaded under checksum verification"
+  },
+  "R7_subjective_reliability": {
+    "answered": true,
+    "split_half_r": 0.7004438493796056,
+    "reliability_sb": 0.823836493789733,
+    "ceiling": 0.9076543911587345,
+    "note": "Spearman-Brown correction after split-half; ceiling = sqrt(reliability)"
+  },
+  "R8_item_count": {
+    "answered": true,
+    "n_items": 8,
+    "effect_size_reported": true,
+    "note": "The effect of n=8 to n=5 is reported as a standardised effect size z, not as a CI width: a wider CI is the arithmetic consequence of 1/sqrt(n)"
+  },
+  "L_implementation": {
+    "answered": true,
+    "metrics": {
+      "CL": {
+        "used_in_paper": true,
+        "pooled_agreement": 0.8938223938223938,
+        "mean_per_image_tau": 0.7876447876447874,
+        "n_pairs": 1036,
+        "reported": [
+          -0.068,
+          0.301
+        ],
+        "reproduced": [
+          -0.09496807301762683,
+          0.290561798164198
+        ],
+        "tolerance": 0.1,
+        "dynamic_range_ours": 2.1010556982628374,
+        "dynamic_range_ref": 1.528354670985856,
+        "reference": "Rubinstein et al. 2010, Table 6(a); objData_CL"
+      },
+      "EH": {
+        "used_in_paper": false,
+        "excluded_reason": "L1 pooled agreement 0.645, mean per-image tau 0.290; L3 within-image range ratio 3.13 (the reference EH has a within-image relative range of only 0.435, i.e. almost no discriminative power to begin with); across 23 implementation variants (EHD count binning / Sobel orientation histograms / multi-threshold normalisation) agreement stays at 0.61-0.62, so the reference EH is not the standard EHD and this metric is not reproduced here.",
+        "reference": "Rubinstein et al. 2010, Table 6(a); objData_EH"
+      }
+    }
+  }
+}
