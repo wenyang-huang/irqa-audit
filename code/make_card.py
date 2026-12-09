@@ -102,7 +102,7 @@ def main():
         "R6_reproducibility": {
             "answered": True,
             "code_url": "https://github.com/wenyang-huang/irqa-audit",
-            "data_url": "https://doi.org/10.5281/zenodo.<id>",
+            "data_url": "https://doi.org/10.5281/zenodo.24991825",
             "seed": 42,
             "note": "Distance matrices and per-image tau are archived in full; raw images are "
                     "not archived but downloaded under checksum verification",

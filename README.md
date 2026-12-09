@@ -1,5 +1,9 @@
 # IRQA-Benchmark-Audit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24991825.svg)](https://doi.org/10.5281/zenodo.24991825)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![License: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
+
 Replication package for a protocol-sensitivity analysis of image-retargeting
 quality assessment (IRQA), plus a **reporting standard (R1–R8)** and an
 **audit tool** that enforces it.
@@ -124,6 +128,17 @@ is the point: the tool exists to stop "silently drop the metric that disagreed".
   data.
 - NRID's per-rater votes are unavailable, so split-half reliability is computed
   for RetargetMe only.
+
+## Citing
+
+The DOI below is the *concept* DOI: it always resolves to the latest archived
+version, so it is safe to cite without pinning a version number.
+
+> Huang, Wenyang. *IRQA-Benchmark-Audit: protocol-sensitive evaluation of
+> image-retargeting quality metrics*. Zenodo, 2026.
+> https://doi.org/10.5281/zenodo.24991825
+
+A machine-readable entry is in `CITATION.cff`.
 
 ## Licence
 
