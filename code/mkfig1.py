@@ -70,12 +70,12 @@ def strip(ax, data_list, labels, title):
 def opsize_curve(d):
     """RetargetMe 上所有 k 个算子的子集：平均逐图 tau 与平均 CI 宽度。"""
     rows = []
-    for k in range(2, 9):
+    for k in range(3, 9):                    # 与 Fig.1(b) 同一枚举口径（k>=3，共 219 个子集）
         subs = list(itertools.combinations(range(8), k))
         means, widths = [], []
         for s in subs:
             t = tau_vs_subj(d["Wr"][:, list(s)], d["D8"][:, list(s)])
-            t = t[~np.isnan(t)]                      # k=2 时并列会产生 NaN
+            t = t[~np.isnan(t)]                      # 并列会产生 NaN
             if len(t) < 5:
                 continue
             lo, hi = boot_ci(t, n_boot=2000, seed=1)
@@ -110,7 +110,7 @@ def main():
                     dpi=300 if ext == "png" else None)
     print("saved figs/fig1_two_library.{pdf,png}")
 
-    print("\nOperator count vs. accuracy (RetargetMe, all subsets enumerated):")
+    print("\nOperator count vs. accuracy (RetargetMe, k>=3, all subsets enumerated):")
     rows = opsize_curve(d)
     with open(os.path.join(FIG, "opsize_cl.csv"), "w", encoding="utf-8") as f:
         f.write("k,n_subsets,mean_tau,mean_ci_width,sd_across_subsets\n")

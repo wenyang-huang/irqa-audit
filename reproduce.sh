@@ -15,6 +15,9 @@ echo "== [2/6] metric unit tests =="
 python3 test_metrics.py
 
 echo "== [3/6] building descriptor caches =="
+# NRID 的票数表由 user_study.html 现场解析；缺这一步，build_cache.py 会读不到输入。
+# --check 让解析结果当场与包内参考答案（derived/nrid_votes.csv）逐格对齐。
+python3 parse_user_study.py --check ../derived/nrid_votes.csv
 python3 build_cache.py
 
 echo "== [4/6] reproducing CL on RetargetMe (37 images; EH runs as a diagnostic) =="

@@ -36,6 +36,9 @@ OUT = "out"
 B = 2000
 OPS_RM = ["cr", "sv", "multiop", "sc", "scl", "sm", "sns", "warp"]
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+DD = os.path.join(HERE, "..", "data")
+
 
 # ---------- RetargetMe：按 sid 分半 ----------
 def rm_split_half(rng):
@@ -98,7 +101,11 @@ def rm_vectors(wins):
 
 # ---------- NRID：票数二项拆分 ----------
 def nrid_split_half(rng):
-    rows = list(csv.DictReader(open("../data/nrid/nrid_votes.csv", encoding="utf-8")))
+    fp = os.path.join(DD, "nrid", "nrid_votes.csv")
+    if not os.path.exists(fp):
+        raise SystemExit(
+            "缺少 %s\n先运行：python parse_user_study.py（从 user_study.html 解析票数）" % fp)
+    rows = list(csv.DictReader(open(fp, encoding="utf-8-sig")))
     cols = ["MO", "SCL", "SC", "SM", "WARP"]
     V = np.array([[float(r[c]) for c in cols] for r in rows])
     A = rng.binomial(V.astype(int), 0.5).astype(float)

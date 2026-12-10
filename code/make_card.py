@@ -20,8 +20,12 @@ from scipy.stats import kendalltau
 HERE = os.path.dirname(os.path.abspath(__file__))
 DD = os.path.join(HERE, "..", "data", "retargetme")
 
-# RetargetMe 原文 §4.2 的采集协议（逐字核对过的数字）
-PAPER_PROTOCOL = dict(n_raters=210, votes_per_pair=9, votes_total=9324,
+# RetargetMe 原文 §4.2 的采集协议（逐字核对过原文）
+# "three complete sets per image ... each image was judged by 21 participants,
+#  yielding a total of 252 votes. A total of 210 participants took part in the
+#  test, casting a total of 9324 votes."
+PAPER_PROTOCOL = dict(n_raters_total=210, n_raters_per_image=21,
+                      votes_per_pair=9, votes_total=9324,
                       votes_per_image=252, comparisons_per_image=28)
 
 
@@ -76,7 +80,7 @@ def main():
         },
         "R2_uncertainty": {
             "answered": True, "ci_reported": True, "resample_unit": "image (n=37)",
-            "note": "2000 bootstrap resamples, resampling unit = image; operator pairs "
+            "note": "5000 bootstrap resamples, resampling unit = image; operator pairs "
                     "are not resampled",
         },
         "R3_baseline": {
@@ -87,11 +91,16 @@ def main():
         "R4_protocol": {
             "answered": True,
             "reference_visible": True,
-            "n_raters": PAPER_PROTOCOL["n_raters"],
+            "n_raters_total": PAPER_PROTOCOL["n_raters_total"],
+            "n_raters_per_image": PAPER_PROTOCOL["n_raters_per_image"],
             "votes_per_pair": PAPER_PROTOCOL["votes_per_pair"],
-            "note": "2AFC linked-pair design; 21 raters x 12 comparisons = 252 votes per "
-                    "image, %d votes in total; ties are not forced to be broken and "
-                    "are handled as intervals" % PAPER_PROTOCOL["votes_total"],
+            "note": "2AFC linked-pair design; each image was judged by "
+                    "%d participants at 12 comparisons each, giving %d votes per "
+                    "image and %d votes in total; ties are not forced to be broken "
+                    "and are handled as intervals"
+                    % (PAPER_PROTOCOL["n_raters_per_image"],
+                       PAPER_PROTOCOL["votes_per_image"],
+                       PAPER_PROTOCOL["votes_total"]),
         },
         "R5_commensurability": {
             "answered": True,

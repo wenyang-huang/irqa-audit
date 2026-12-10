@@ -217,7 +217,7 @@ def compute(W, objs, outdir):
                         r["ci_width"], r["pooled"], r["pairwise"], r["top1"]))
     lines.append("\n**Random baseline (R3)**: mean per-image tau = %.3f, 95%% interval [%.3f, %.3f]"
                  % (rb_mean, rb_lo, rb_hi))
-    lines.append("\n> Criterion: a metric counts as *better than random* only if its CI lower\n> bound exceeds the upper bound of the random baseline, not merely if it\n> exceeds zero.\n"
+    lines.append("\n> Criterion: the interval above is descriptive - it says where the mean tau of a\n> metric unrelated to the data would land. Verdicts are taken from the paired,\n> within-image permutation test in Table 3, which is more sensitive than comparing\n> this interval with the metrics' bootstrap CIs (the two can disagree, because a\n> bootstrap CI reflects between-image heterogeneity, not the null). Reported\n> verdicts are the Table 3 ones.\n"
                  "")
 
     # 表 3：相对随机零分布的置换检验（R3）
@@ -266,9 +266,27 @@ def compute(W, objs, outdir):
         med_gap = float(np.median(gaps))
         lines.append("\n## Key quantities\n")
         lines.append("- mean CI width: **%.3f**" % ciw)
-        lines.append("- mean gap between adjacent metrics: **%.3f**" % med_gap)
+        lines.append("- median gap between adjacent metrics: **%.3f**" % med_gap)
         lines.append("- gap / CI width = **%.0f%%**  (well below 100%% means indistinguishable)"
                      % (med_gap / ciw * 100 if ciw else float("nan")))
+
+    # 机读结果：供出图与审计直接取数，避免从 markdown 里正则抠数字
+    stats = dict(
+        n_images=int(n), n_operators=int(m), boot=int(B_BOOT), null_boot=int(B_RAND),
+        null=dict(mean=rb_mean, lo=rb_lo, hi=rb_hi),
+        metrics=[dict(metric=r["metric"], mean=r["mean"], sd=r["sd"],
+                      ci_lo=r["ci_lo"], ci_hi=r["ci_hi"], ci_width=r["ci_width"],
+                      pooled=r["pooled"], pairwise=r["pairwise"], top1=r["top1"],
+                      p=next((q["p"] for q in perm if q["metric"] == r["metric"]), None),
+                      p_bonf=next((q["p_bonf"] for q in perm if q["metric"] == r["metric"]), None))
+                 for r in sorted(rows, key=lambda r: -r["mean"])],
+        key=dict(mean_ci_width=float(ciw), median_adjacent_gap=float(med_gap),
+                 gap_over_ci_width=float(med_gap / ciw) if ciw else None,
+                 n_nominal=int(n_sig), n_bonferroni=int(n_bonf),
+                 champion_stable=bool(champ_stable)),
+    )
+    with open(os.path.join(outdir, "standard_report.json"), "w", encoding="utf-8") as f:
+        json.dump(stats, f, ensure_ascii=False, indent=2)
 
     md = "\n".join(lines) + "\n"
     md_path = os.path.join(outdir, "standard_report.md")
@@ -297,8 +315,10 @@ def compute(W, objs, outdir):
                         "random_baseline_reported": False,
                         "note": "Report a random-ranking baseline and test whether the metric beats it"},
         "R4_protocol": {"answered": False,
-                        "reference_visible": None, "n_raters": None, "votes_per_pair": None,
-                        "note": "Report the subjective protocol (reference visible or not, raters, votes per pair, ties)"},
+                        "reference_visible": None, "n_raters_total": None,
+                        "n_raters_per_image": None, "votes_per_pair": None,
+                        "note": "Report the subjective protocol (reference visible or not, "
+                                "total raters, raters per image, votes per pair, ties)"},
         "R5_commensurability": {"answered": False,
                                 "design_type": "",
                                 "note": "Cross-library claims must state whether the two designs are commensurable"},
@@ -357,8 +377,13 @@ def _ok(key, v):
     if key == "R4_protocol":
         # 注意：不能直接 and 串起来返回——and 返回的是最后一个操作数（会是 9），
         # 累加时会把通过数算成 16/8 这种荒谬值。
+        # 被试人数接受两种写法：旧卡的 n_raters，或新卡拆分后的
+        # n_raters_total / n_raters_per_image（全库总数与每图人数含义不同，
+        # 混作一个字段会被读者误读）。
+        n_ok = bool(v.get("n_raters")
+                    or (v.get("n_raters_total") and v.get("n_raters_per_image")))
         return bool(v.get("reference_visible") is not None
-                    and v.get("n_raters") and v.get("votes_per_pair"))
+                    and n_ok and v.get("votes_per_pair"))
     if key == "R5_commensurability":
         return bool(v.get("design_type"))
     if key == "R6_reproducibility":

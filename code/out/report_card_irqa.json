@@ -12,7 +12,7 @@
     "answered": true,
     "ci_reported": true,
     "resample_unit": "image (n=37)",
-    "note": "2000 bootstrap resamples, resampling unit = image; operator pairs are not resampled"
+    "note": "5000 bootstrap resamples, resampling unit = image; operator pairs are not resampled"
   },
   "R3_baseline": {
     "answered": true,
@@ -22,9 +22,10 @@
   "R4_protocol": {
     "answered": true,
     "reference_visible": true,
-    "n_raters": 210,
+    "n_raters_total": 210,
+    "n_raters_per_image": 21,
     "votes_per_pair": 9,
-    "note": "2AFC linked-pair design; 21 raters x 12 comparisons = 252 votes per image, 9324 votes in total; ties are not forced to be broken and are handled as intervals"
+    "note": "2AFC linked-pair design; each image was judged by 21 participants at 12 comparisons each, giving 252 votes per image and 9324 votes in total; ties are not forced to be broken and are handled as intervals"
   },
   "R5_commensurability": {
     "answered": true,

@@ -24,21 +24,48 @@ The claim this package supports is not "we propose a better metric". It is:
 | `code/irqa_report.py` | `compute` → standard report; `audit` → R1–R8 + L1–L3 checker |
 | `code/make_card.py` | Builds a filled report card from the produced artifacts |
 | `derived/` | Derived numeric tables (distances, per-image τ, votes) |
-| `figs/` | Figure 1 (two-library comparison) as PDF + PNG |
+| `figs/` | Figures as PDF + PNG: two-library comparison, forest plot, operator-count curves |
 | `fetch_data.py` | Downloads and **SHA-256 verifies** the upstream datasets |
 | `reproduce.sh` | One command, full chain |
 | `NOTICE.md` | Data provenance and why no images are redistributed |
 
 ## Quick start
 
+Requires **Python 3.8 or newer** (tested on 3.8 and 3.13), CPU only, and nothing
+beyond numpy / scipy / matplotlib.
+
 ```bash
-pip install -r requirements.txt && python fetch_data.py --check && bash reproduce.sh
+pip install -r requirements.txt
+python fetch_data.py --download     # ≈ 590 MB, one-off; skip if data/ is populated
+bash reproduce.sh
 ```
 
-If the datasets are not present yet, `python fetch_data.py --download` first
-(≈ 590 MB). Every file is verified against a pinned SHA-256; the scripts refuse
-to run on a hash mismatch, so a reproduction cannot silently use a different
-version of the data.
+`fetch_data.py --check` only *verifies* an existing `data/` tree and exits
+non-zero when anything is missing — deliberately not the first command on a fresh
+clone. Every file is checked against a pinned SHA-256 and the scripts refuse to
+run on a mismatch, so a reproduction cannot silently use a different version of
+the data.
+
+### Windows
+
+`reproduce.sh` is a bash script. Run it from a **Git Bash** terminal, which comes
+with Git for Windows. It does **not** work from `cmd` or PowerShell: a normal Git
+install only adds `Git\cmd` to `PATH`, and that directory contains `git.exe` but
+no `bash.exe`, so `bash` stays not-found even after installing Git.
+
+```bash
+# in Git Bash, not cmd
+cd /c/path/to/irqa-audit
+bash reproduce.sh
+```
+
+### Slow PyPI
+
+The three dependencies total ~60 MB. On a slow link:
+
+```bash
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
 
 ## Data is not redistributed, and why
 
@@ -64,6 +91,20 @@ third-party `.mat` files**. What it ships is:
 | CL vs. subjective, mean τ / sd | **−0.095 / 0.291** | paper Table 6(a): −0.068 / 0.301 |
 | Max deviation from the published value | **0.027** (tolerance 0.10 ≈ 2 s.e.) | — |
 | Within-image dynamic range, ours / reference | **1.37** (reference 1.53) | `objData_CL` |
+
+Three different CL numbers appear in this package. They are **not**
+interchangeable, and each is labelled by where it comes from:
+
+| Value | What it measures | Produced by |
+|---|---|---|
+| **−0.064** | CL *as published*, i.e. scored from the benchmark's own `objData_CL` distance matrix | analysis of `objData_CL` (paper §1.3) |
+| **−0.095** | CL *re-implemented here* (MPEG-7 CL descriptor), scored against the same votes | `reproduce.sh` step [4/6] |
+| **−0.068** | the literature anchor — Rubinstein 2010 Table 6(a), confirmed by Liu 2016 Table 1 | cited only, never computed in this package |
+
+All three are negative: on RetargetMe, CL does not order retargeted images the way
+the human votes do, whichever distance matrix is used. The 0.031 spread between
+−0.064 and −0.095 is implementation and quantisation, not a difference between
+libraries.
 
 EH (edge histogram) is **not** reproduced. Its pooled agreement stays at
 0.61–0.62 across 23 implementation variants, and the reference EH has a
@@ -92,7 +133,7 @@ right* — a perfectly reported number can come from a broken implementation.
 | Level | Check | Pass criterion |
 |---|---|---|
 | L1 | Rank agreement with the reference implementation | pooled agreement ≥ 0.80 over ≥ 100 pairs |
-| L2 | Reproduction of a published value | max abs deviation ≤ stated tolerance ≤ 0.10 |
+| L2 | Reproduction of a published value | max abs deviation ≤ stated tolerance ≤ 0.10 — the 2 s.e. band. A bit-exact tolerance (0.010) is printed next to it as a precision statement, not as the verdict |
 | L3 | Within-image dynamic range vs. reference | ratio in [0.6, 1.6]; otherwise the metric must be excluded with a written reason |
 
 Try it on the included card:
@@ -112,6 +153,21 @@ Exit code is 0 on pass and 1 on any missing item, so the checker can gate CI:
 
 ```bash
 cd code && python irqa_report.py audit --card out/report_card_irqa.json || exit 1
+```
+
+It is not a rubber stamp — delete one field and it names the gap and exits 1:
+
+```bash
+$ python -c "import json; d=json.load(open('out/report_card_irqa.json')); d.pop('R2_uncertainty'); json.dump(d, open('broken.json','w'))"
+$ python irqa_report.py audit --card broken.json
+  R1_  declares the aggregation scheme, at least two PASS
+  R2_  bootstrap CI resampled by image        missing
+  ...
+  R 7 / 8  |  L 2 / 2  |  1 metric(s) used
+
+  Missing items prevent independent verification; not submittable as is.
+$ echo $?
+1
 ```
 
 A metric that is used must pass all three levels; a metric that is *not* used
