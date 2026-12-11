@@ -157,7 +157,8 @@ def main():
         n_distinct = len(champs)
         print("  n=%d  %d distinct winners: %s" % (n, n_distinct, s))
 
-    with open(os.path.join(a.out, "opsize_summary.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "opsize_summary.json"), "w", encoding="utf-8",
+              newline="\n") as f:
         json.dump({"summary": summary, "per_metric": per_metric,
                    "champions": {str(k): v for k, v in champ_tbl.items()}},
                   f, ensure_ascii=False, indent=2)

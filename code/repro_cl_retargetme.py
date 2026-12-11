@@ -136,7 +136,7 @@ def main():
              cl=cl_mine, eh=np.array(eh_mine) if args.eh else np.zeros(0),
              used=np.array(used))
     with open(os.path.join(HERE, args.dump.replace(".npz", ".json")), "w",
-              encoding="utf-8") as f:
+              encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(f"\ndumped {args.dump}(.json)")
 

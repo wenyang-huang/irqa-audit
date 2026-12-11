@@ -144,7 +144,8 @@ def main():
 
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG, "fig1b_opsize_z.%s" % ext),
-                    dpi=400 if ext == "png" else None)
+                    dpi=400 if ext == "png" else None,
+                    metadata={"CreationDate": None})
     print("saved figs/fig1b_opsize_z.{pdf,png}")
 
     # ---- 数据表 ----

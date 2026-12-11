@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this package, please cite it as below."
 title: "IRQA-Benchmark-Audit: protocol-sensitive evaluation of image-retargeting quality metrics"
-version: "1.0.3"
+version: "1.0.4"
 date-released: "2026-12-09"
 license: MIT
 url: "https://github.com/wenyang-huang/irqa-audit"

@@ -285,19 +285,20 @@ def compute(W, objs, outdir):
                  n_nominal=int(n_sig), n_bonferroni=int(n_bonf),
                  champion_stable=bool(champ_stable)),
     )
-    with open(os.path.join(outdir, "standard_report.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(outdir, "standard_report.json"), "w", encoding="utf-8",
+              newline="\n") as f:
         json.dump(stats, f, ensure_ascii=False, indent=2)
 
     md = "\n".join(lines) + "\n"
     md_path = os.path.join(outdir, "standard_report.md")
-    with open(md_path, "w", encoding="utf-8") as f:
+    with open(md_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(md)
 
     # CSV
     csv_path = os.path.join(outdir, "standard_report.csv")
     cols = ["metric", "mean", "sd", "ci_lo", "ci_hi", "ci_width"] + SCHEMES + \
            ["rank_" + s for s in SCHEMES]
-    with open(csv_path, "w", encoding="utf-8") as f:
+    with open(csv_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(",".join(cols) + "\n")
         for r in rows:
             f.write(",".join(("%.4f" % r[c]) if isinstance(r[c], float) else str(r[c])
@@ -339,7 +340,7 @@ def compute(W, objs, outdir):
                                      "L3 dynamic range; unused metrics need an excluded_reason"},
     }
     card_path = os.path.join(outdir, "report_card.json")
-    with open(card_path, "w", encoding="utf-8") as f:
+    with open(card_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(card, f, ensure_ascii=False, indent=2)
 
     print("written: ")

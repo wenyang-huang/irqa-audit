@@ -107,12 +107,15 @@ def main():
     fig.subplots_adjust(wspace=0.42)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG, f"fig1_two_library.{ext}"),
-                    dpi=300 if ext == "png" else None)
+                    dpi=300 if ext == "png" else None,
+                    # 不写时间戳：否则同一份数据两次出图字节不同
+                    metadata={"CreationDate": None})
     print("saved figs/fig1_two_library.{pdf,png}")
 
     print("\nOperator count vs. accuracy (RetargetMe, k>=3, all subsets enumerated):")
     rows = opsize_curve(d)
-    with open(os.path.join(FIG, "opsize_cl.csv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(FIG, "opsize_cl.csv"), "w", encoding="utf-8",
+              newline="") as f:
         f.write("k,n_subsets,mean_tau,mean_ci_width,sd_across_subsets\n")
         for r in rows:
             f.write(",".join(f"{v:.4f}" if isinstance(v, float) else str(v) for v in r) + "\n")

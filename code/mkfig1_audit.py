@@ -267,7 +267,8 @@ def main():
 
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG, "fig1.%s" % ext),
-                    dpi=400 if ext == "png" else None)
+                    dpi=400 if ext == "png" else None,
+                    metadata={"CreationDate": None})
     print("\nsaved figs/fig1.{pdf,png}")
 
     with open(os.path.join(FIG, "fig1a_forest.csv"), "w", encoding="utf-8", newline="") as f:

@@ -84,6 +84,15 @@ third-party `.mat` files**. What it ships is:
 
 ## What the code reproduces
 
+Every value below is produced by `reproduce.sh` from a clean clone, and the run
+is deterministic **down to the byte**: the artefacts shipped in `code/out/` and
+`figs/` are exactly what a second run regenerates. Two sources of run-to-run
+variance were removed in v1.0.4 — JSON/CSV were written with the platform line
+ending (CRLF on Windows) and figures embedded a creation timestamp. JSON and CSV
+are now written with LF and figures are saved with `metadata={"CreationDate": None}`,
+so `sha256sum -c SHA256SUMS` still passes *after* the pipeline has overwritten
+those files.
+
 | Quantity | Value | Reference |
 |---|---|---|
 | CL pooled pairwise agreement (vs. published distances) | **0.894** (0.894–0.913 across 3 distance formulations) | `objData_CL` |

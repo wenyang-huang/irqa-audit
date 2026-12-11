@@ -164,7 +164,8 @@ def main():
     }
 
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    with open(a.out, "w", encoding="utf-8") as f:
+    # newline="\n" 固定行尾：否则 Windows 上写出 CRLF，与发行版逐字节比对会不符
+    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(card, f, ensure_ascii=False, indent=2)
     print("written %s" % a.out)
     print("  CL: pooled %.3f, %d pairs, L2 dev %.3f, L3 ratio %.2f"
