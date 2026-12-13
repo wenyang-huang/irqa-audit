@@ -32,7 +32,9 @@ from scipy.io import loadmat
 from scipy.stats import kendalltau
 
 OPS = ["cr", "sv", "multiop", "sc", "scl", "sm", "sns", "warp"]
-OUT = "out"
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "..", "data", "retargetme")
+OUT = os.path.join(HERE, "out")
 B = 5000
 
 
@@ -44,7 +46,7 @@ def db_votes():
 
 
 def build():
-    sp = loadmat("../data/retargetme/subjData-ref_37.mat",
+    sp = loadmat(os.path.join(DATA, "subjData-ref_37.mat"),
                  squeeze_me=True, struct_as_record=False)["subjData"]
     W = sp.data.astype(float)
     names = [str(x) for x in sp.datasetNames]
@@ -54,7 +56,7 @@ def build():
         m = re.match(r"(.+)_([0-9.]+)$", nm)
         ops = v[(m.group(1), round(float(m.group(2)), 2))]
         M[i] = [ops.get(o, 0) for o in OPS]
-    raw = loadmat("../data/retargetme/objData_37.mat",
+    raw = loadmat(os.path.join(DATA, "objData_37.mat"),
                   squeeze_me=True, struct_as_record=False)
     objs = {k.replace("objData_", ""): raw[k].data.astype(float)
             for k in raw if not k.startswith("__")}

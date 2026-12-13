@@ -24,7 +24,7 @@ The claim this package supports is not "we propose a better metric". It is:
 | `code/irqa_report.py` | `compute` → standard report; `audit` → R1–R8 + L1–L3 checker |
 | `code/make_card.py` | Builds a filled report card from the produced artifacts |
 | `derived/` | Derived numeric tables (distances, per-image τ, votes) |
-| `figs/` | Figures as PDF + PNG: two-library comparison, forest plot, operator-count curves |
+| `figs/` | Figure 1 (forest plot + operator-count curve), panel (b) enlarged, and the two-library comparison — see `figs/README.md` for which file is which |
 | `fetch_data.py` | Downloads and **SHA-256 verifies** the upstream datasets |
 | `reproduce.sh` | One command, full chain |
 | `NOTICE.md` | Data provenance and why no images are redistributed |
@@ -32,7 +32,8 @@ The claim this package supports is not "we propose a better metric". It is:
 ## Quick start
 
 Requires **Python 3.8 or newer** (tested on 3.8 and 3.13), CPU only, and nothing
-beyond numpy / scipy / matplotlib.
+beyond numpy / scipy / matplotlib. (Pillow arrives as a matplotlib dependency and
+is what decodes the JPEG/PNG files inside the dataset zips.)
 
 ```bash
 pip install -r requirements.txt
@@ -45,6 +46,19 @@ non-zero when anything is missing — deliberately not the first command on a fr
 clone. Every file is checked against a pinned SHA-256 and the scripts refuse to
 run on a mismatch, so a reproduction cannot silently use a different version of
 the data.
+
+**If the NRID server rejects TLS**, add `--insecure`:
+
+```bash
+python fetch_data.py --download --insecure
+```
+
+`www.ee.nthu.edu.tw` still serves a certificate without a Subject Key Identifier,
+which OpenSSL 3.2+ (the default in Python 3.13) refuses with
+`CERTIFICATE_VERIFY_FAILED`. Skipping TLS verification does not weaken the
+guarantee here: the downloader hashes every file against a pinned SHA-256 and
+refuses to continue on a mismatch, so the bytes are identified exactly either way.
+TLS is not the trust anchor in this package — the hash is.
 
 ### Windows
 
@@ -92,6 +106,57 @@ ending (CRLF on Windows) and figures embedded a creation timestamp. JSON and CSV
 are now written with LF and figures are saved with `metadata={"CreationDate": None}`,
 so `sha256sum -c SHA256SUMS` still passes *after* the pipeline has overwritten
 those files.
+
+That includes starting from nothing. To check it the hard way:
+
+```bash
+rm -f code/out/* figs/*.pdf figs/*.png figs/*.csv   # drop every generated artefact
+bash reproduce.sh                                   # rebuild all of them
+sha256sum -c SHA256SUMS                             # every line must say OK
+```
+
+All eight generated `figs/` files come back, not just the last one: step [6/6] runs
+`mkfig1b.py` (panel b), `mkfig1_audit.py` (Figure 1) and `mkfig1.py` (two-library
+comparison). (`figs/README.md` is documentation, not an artefact, so it is left
+alone by the command above.) If any input those scripts need is missing, the step
+that produces it runs earlier — `reproduce.sh` is the only supported entry point
+and it covers the whole chain.
+
+### Two levels of reproducibility
+
+`sha256sum -c SHA256SUMS` answers "are the bytes identical?", which is the right
+question only when the dependency versions match. Both levels below are defensible,
+and they are not the same claim:
+
+| Level | What it asserts | Check with | Holds when |
+|---|---|---|---|
+| **Byte-identical** | every shipped artefact is bit-for-bit what `reproduce.sh` regenerates | `sha256sum -c SHA256SUMS` | installed versions match `requirements-lock.txt` |
+| **Numeric-equivalent** | every *reported* quantity matches; only the EH diagnostic block and figure bytes move | `python check_reproduction.py` | any Python 3.8+ with numpy ≥ 1.24, scipy ≥ 1.10, matplotlib ≥ 3.7 |
+
+Measured on **Python 3.8.1 + numpy 1.24.4 / scipy 1.10.1 / matplotlib 3.7.5**:
+the pipeline runs to `R 8 / 8 | L 2 / 2` and all five reported CL quantities agree
+with the release to **≤ 5 × 10⁻⁴** (they print identically at the three decimals
+used in the paper), while 8 of the 55 hashes differ — six figures (the PDF/PNG
+embed the matplotlib and font versions) and two JSON files (float summation order in
+the bootstrap means, plus EH's direction labels flipping where two edge strengths tie
+inside float noise; EH is excluded by the audit and its numbers enter no conclusion).
+`check_reproduction.py` calls that `NUMERIC-EQUIVALENT`, not a failure:
+
+```
+$ python check_reproduction.py
+SHA256SUMS: 55 entries
+  byte-identical : 47
+  differing bytes : 8
+  ...
+VERDICT: NUMERIC-EQUIVALENT  (reproduction valid; stack differs from the release)
+```
+
+If you need the byte level — for archiving, or to check that nothing was edited
+by hand — install the pinned stack first:
+
+```bash
+pip install -r requirements-lock.txt
+```
 
 | Quantity | Value | Reference |
 |---|---|---|

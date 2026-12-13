@@ -16,6 +16,7 @@ import os
 
 import numpy as np
 import matplotlib as mpl
+mpl.use("Agg")          # 无头渲染：集群/容器里没有 DISPLAY 也能出图
 import matplotlib.pyplot as plt
 
 from eval_variants import d_cl, tau_vs_subj

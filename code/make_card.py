@@ -48,6 +48,17 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "out", "report_card_irqa.json"))
     a = ap.parse_args()
 
+    # 三个输入都来自上游步骤；缺任何一个都说清楚该跑什么，而不是抛裸 traceback。
+    need = [a.cl, a.rel, os.path.join(HERE, "out", "feat_retargetme.npz")]
+    missing = [p for p in need if not os.path.exists(p)]
+    if missing:
+        raise SystemExit(
+            "make_card.py: missing input(s):\n  " + "\n  ".join(missing) +
+            "\nThese are produced by earlier steps. From the repository root run:\n"
+            "  bash reproduce.sh\n"
+            "(or, in code/: python repro_cl_retargetme.py --eh && python reliability.py "
+            "&& python build_cache.py)")
+
     cl = json.load(open(a.cl, encoding="utf-8"))
     obj = sio.loadmat(os.path.join(DD, "objData_37.mat"),
                       squeeze_me=True, struct_as_record=False)
@@ -61,8 +72,10 @@ def main():
 
     c = cl["CL"]
     e = cl["EH"]
-    # 对照 cl_retargetme.json 自检：池化一致率必须与主口径一致
-    assert abs(c["L1_pooled_agree"] - 0.894) < 0.01, c["L1_pooled_agree"]
+    # 回归锚点，不是"结果"：上游 CL 数值若意外漂移（改了解码、换了 numpy），
+    # 这里立刻停下，而不是把不同的数悄悄写进报告卡。合法更新须同步改此常量。
+    EXPECTED_L1_POOLED = 0.894
+    assert abs(c["L1_pooled_agree"] - EXPECTED_L1_POOLED) < 0.01, c["L1_pooled_agree"]
 
     rel = {}
     with open(a.rel, encoding="utf-8") as f:

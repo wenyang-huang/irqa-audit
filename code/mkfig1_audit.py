@@ -42,6 +42,7 @@ import sys
 
 import numpy as np
 import matplotlib as mpl
+mpl.use("Agg")          # 无头渲染：集群/容器里没有 DISPLAY 也能出图
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -257,7 +258,10 @@ def main():
     if bad:
         raise SystemExit("(a)(b) 判决冲突：%s" % bad)
     z_cl = dict((r[0], r[1]) for r in ours)[N_ALL]
-    print("  %-10s %+8.3f %10.2f %13s   (ours, 仅 (b) 有)" % ("CL (ours)", np.nan, z_cl, ""))
+    # 自实现 CL 只在 (b) 出现：它没有"已发表 tau"，(a) 栏留空，
+    # 这里打印 n/a 而不是 nan，避免把"不适用"误读成"算不出来"。
+    print("  %-10s %8s %10.2f %13s   (ours, 仅 (b) 有；无已发表 tau)"
+          % ("CL (ours)", "n/a", z_cl, ""))
 
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.5),
                             gridspec_kw=dict(width_ratios=[1.30, 1.0]))

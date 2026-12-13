@@ -72,8 +72,9 @@ def tau_vec(W, D, idx):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default="../data/retargetme")
-    ap.add_argument("--out", default="out")
+    here = os.path.dirname(os.path.abspath(__file__))
+    ap.add_argument("--dir", default=os.path.join(here, "..", "data", "retargetme"))
+    ap.add_argument("--out", default=os.path.join(here, "out"))
     ap.add_argument("--B", type=int, default=400,
                     help="how many operator subsets to sample per n (None = enumerate all)")
     a = ap.parse_args()

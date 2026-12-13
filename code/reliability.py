@@ -32,21 +32,20 @@ import numpy as np
 from scipy.io import loadmat
 from scipy.stats import kendalltau
 
-OUT = "out"
-B = 2000
-OPS_RM = ["cr", "sv", "multiop", "sc", "scl", "sm", "sns", "warp"]
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 DD = os.path.join(HERE, "..", "data")
+OUT = os.path.join(HERE, "out")
+B = 2000
+OPS_RM = ["cr", "sv", "multiop", "sc", "scl", "sm", "sns", "warp"]
 
 
 # ---------- RetargetMe：按 sid 分半 ----------
 def rm_split_half(rng):
     import sys
-    sys.path.insert(0, ".")
+    sys.path.insert(0, HERE)
     from parse_survey_sql import parse_dump
 
-    t = parse_dump("survey.sql")
+    t = parse_dump(os.path.join(DD, "retargetme", "survey.sql"))
     comp = [c for c in t["comparisons"]
             if c["selected"] not in ("", "NULL", None)]
     # 每张图出现过的 sid 集合
@@ -75,14 +74,14 @@ def rm_split_half(rng):
 
 def rm_vectors(wins):
     """把 dict 转成 (37, 8) 矩阵，顺序与 subjData 的 datasetNames 一致。"""
-    sp = loadmat("../data/retargetme/subjData-ref_37.mat",
+    sp = loadmat(os.path.join(DD, "retargetme", "subjData-ref_37.mat"),
                  squeeze_me=True, struct_as_record=False)["subjData"]
     names = [str(x) for x in sp.datasetNames]
     # dataset id 由 image name + ratio 反查
     import sys
-    sys.path.insert(0, ".")
+    sys.path.insert(0, HERE)
     from parse_survey_sql import parse_dump
-    t = parse_dump("survey.sql")
+    t = parse_dump(os.path.join(DD, "retargetme", "survey.sql"))
     imgs = {int(r["id"]): r["name"] for r in t["images"]}
     ds = {int(r["id"]): (imgs.get(int(r["imid"]), "?"), round(float(r["r"]), 2))
           for r in t["datasets"]}
@@ -166,9 +165,11 @@ def main():
     rows.append({"dataset": "NRID", "n_ops": 5, "split_half_r": r_nr,
                  "reliability_sb": sb_nr, "ceiling": float(np.sqrt(sb_nr))})
 
-    with open(os.path.join(OUT, "reliability.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "reliability.csv"), "w", newline="",
+              encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["dataset", "n_ops", "split_half_r",
-                                          "reliability_sb", "ceiling"])
+                                          "reliability_sb", "ceiling"],
+                           lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     print("written %s/reliability.csv" % OUT)

@@ -29,8 +29,9 @@ import os
 import re
 from collections import Counter, defaultdict
 
-SQL = "survey.sql"
-OUT = "out"
+HERE = os.path.dirname(os.path.abspath(__file__))
+SQL = os.path.join(HERE, "..", "data", "retargetme", "survey.sql")
+OUT = os.path.join(HERE, "out")
 
 
 def split_tuples(body):

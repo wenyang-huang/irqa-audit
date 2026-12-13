@@ -343,7 +343,7 @@ def compute(W, objs, outdir):
     with open(card_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(card, f, ensure_ascii=False, indent=2)
 
-    print("written: ")
+    print("written: %s/standard_report.{json,md,csv}" % outdir)
     print("  " + md_path)
     print("  " + csv_path)
     print("  " + card_path)

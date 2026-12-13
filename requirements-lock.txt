@@ -1,0 +1,27 @@
+# Exact versions used for the byte-identical release artefacts.
+#
+# requirements.txt states the *minimum* versions a reproduction needs; this file
+# pins the stack that produced the SHA256SUMS hashes. Use it when you need
+# `python check_reproduction.py` to report BYTE-IDENTICAL rather than
+# NUMERIC-EQUIVALENT:
+#
+#     pip install -r requirements-lock.txt
+#
+# python check_reproduction.py explains the difference between the two outcomes.
+# Retested with Python 3.8.1 + numpy 1.24.4 / scipy 1.10.1 / matplotlib 3.7.5:
+# the pipeline runs, every reported quantity matches, and only the hashes of the
+# figures and of the EH diagnostic block move (see README, "Two levels of
+# reproducibility").
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+
+# matplotlib's own dependencies, pinned so font embedding (and therefore the
+# figure bytes) cannot drift underneath us.
+pillow==13.0.0
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+packaging==26.4
+pyparsing==3.3.3

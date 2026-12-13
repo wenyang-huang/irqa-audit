@@ -80,8 +80,12 @@ def verify(root, verbose=True):
     return ok, miss, bad
 
 
-def download(root):
+def download(root, insecure=False):
+    import ssl
+    import urllib.error
     import urllib.request
+
+    ctx = ssl._create_unverified_context() if insecure else None
     for rel, (url, want, size) in sorted(MANIFEST.items()):
         p = os.path.join(root, rel)
         if os.path.exists(p) and sha256_of(p) == want:
@@ -89,12 +93,30 @@ def download(root):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         print("  downloading  %s" % url)
         tmp = p + ".part"
-        with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
-            while True:
-                b = r.read(1 << 20)
-                if not b:
-                    break
-                f.write(b)
+        try:
+            with urllib.request.urlopen(url, timeout=120, context=ctx) as r, \
+                    open(tmp, "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    f.write(b)
+        except urllib.error.URLError as e:
+            # NRID 所在服务器（www.ee.nthu.edu.tw）用的是旧证书，缺 Subject Key
+            # Identifier，OpenSSL 3.2+ 默认拒绝。这不是数据问题，也不是我们可以
+            # 修的证书问题。完整性由下面 verify() 的 SHA-256 强制兜底，所以跳过
+            # TLS 校验仍能得到「可验证是同一份」的数据——传输层不是信任锚，哈希是。
+            if "CERTIFICATE_VERIFY_FAILED" in str(e) and not insecure:
+                raise SystemExit(
+                    "  TLS verification failed for %s\n"
+                    "  Reason: that server's certificate predates RFC 5280's Subject Key\n"
+                    "  Identifier requirement, which OpenSSL 3.2+ enforces.\n"
+                    "  Integrity is still enforced by the pinned SHA-256 (%s...),\n"
+                    "  so you can fetch it without TLS verification:\n"
+                    "      python fetch_data.py --download --insecure\n"
+                    "  The hash check below still runs and still fails on any mismatch."
+                    % (url, want[:16]))
+            raise
         os.replace(tmp, p)
     return verify(root)
 
@@ -104,6 +126,9 @@ def main():
     ap.add_argument("--root", default=DEFAULT_ROOT)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--download", action="store_true")
+    ap.add_argument("--insecure", action="store_true",
+                    help="skip TLS verification when downloading; the pinned SHA-256 "
+                         "is still enforced, so the data is still identified exactly")
     ap.add_argument("--list", action="store_true")
     a = ap.parse_args()
 
@@ -112,11 +137,14 @@ def main():
             print("%-34s %12d  %s\n  sha256=%s" % (rel, size, url, want))
         return 0
 
-    ok, miss, bad = (download(a.root) if a.download else verify(a.root))
+    ok, miss, bad = (download(a.root, a.insecure) if a.download else verify(a.root))
     print("\nTotal: %d OK, %d missing, %d hash mismatch (of %d)"
           % (ok, miss, bad, len(MANIFEST)))
     if miss or bad:
         print("Data not ready. Run: python fetch_data.py --download")
+        if not a.insecure:
+            print("If a server rejects TLS (old certificate), add --insecure: the "
+                  "SHA-256 check still applies.")
         return 1
     print("Data check passed: this is the version used for the reported results.")
     return 0
