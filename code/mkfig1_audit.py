@@ -79,7 +79,7 @@ def load_forest():
     path = os.path.join(OUT, "standard_report.json")
     if not os.path.exists(path):
         raise SystemExit(
-            "缺少 out/standard_report.json，先生成：\n"
+            "missing out/standard_report.json; generate it first:\n"
             "  python irqa_report.py compute --subj ../data/retargetme/subjData-ref_37.mat "
             "--obj-mat ../data/retargetme/objData_37.mat --out out/")
 
@@ -136,8 +136,10 @@ def panel_a(ax, rows, null, key):
     med_gap = float(np.median(-np.diff(means)))   # means 降序，差分取正
     ciw = float(np.mean([rows[m]["width"] for m in order]))
     # 与报告自报的 key quantities 对账，口径漂移要当场暴露
-    assert abs(med_gap - key["median_adjacent_gap"]) < 1e-6, "相邻差距与报告不一致"
-    assert abs(ciw - key["mean_ci_width"]) < 1e-6, "CI 宽度与报告不一致"
+    assert abs(med_gap - key["median_adjacent_gap"]) < 1e-6, \
+        "median adjacent gap does not match the report"
+    assert abs(ciw - key["mean_ci_width"]) < 1e-6, \
+        "mean CI width does not match the report"
     ax.text(xmin + 0.004, len(order) + 0.20,
             "median gap between adjacent ranks = %.0f%% of a CI width"
             % (100 * med_gap / ciw),
@@ -214,7 +216,7 @@ def panel_b(ax, per, champs, ours, show_ours, flip_pct):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-ours", action="store_true",
-                    help="(b) 不叠加自实现 CL 的虚线对照")
+                    help="(b) omit the dashed line for our CL implementation")
     a = ap.parse_args()
 
     mpl.rcParams.update({
@@ -229,12 +231,12 @@ def main():
     beyond = {m for m, r in rows.items() if r["beyond"]}
     corr = {m for m, r in rows.items() if r["p_bonf"] < 0.05}
     nominal = {m for m, r in rows.items() if r["p_bonf"] < 0.05 * 8}
-    print("零分布 95%% 区间 [%.3f, %.3f]" % (null[1], null[2]))
-    print("越过上界       :", sorted(beyond))
-    print("Bonferroni 显著:", sorted(corr))
-    print("名义 p<0.05    :", sorted(nominal))
+    print("null 95%% interval [%.3f, %.3f]" % (null[1], null[2]))
+    print("beyond upper edge     :", sorted(beyond))
+    print("Bonferroni significant:", sorted(corr))
+    print("nominal p<0.05        :", sorted(nominal))
     if beyond != corr:
-        raise SystemExit("(a) 的填充编码与 Tab.3 的判决不一致：%s vs %s"
+        raise SystemExit("(a) fill encoding disagrees with the Table 3 verdict: %s vs %s"
                          % (sorted(beyond), sorted(corr)))
 
     d = json.load(open(os.path.join(OUT, "opsize_summary.json"), encoding="utf-8-sig"))
@@ -246,7 +248,7 @@ def main():
     ours = our_cl_curve()
 
     # ---- 交叉校验 2：n=8 处两图必须落在同一个判决上 ----
-    print("\n  metric      (a) tau   (b) z(n=8)   bound 1.96   一致?")
+    print("\n  metric      (a) tau   (b) z(n=8)   bound 1.96   agree?")
     bad = []
     for m in sorted(per, key=lambda x: -rows[x]["mean"]):
         z8 = per[m][str(N_ALL)]
@@ -256,11 +258,11 @@ def main():
         print("  %-10s %+8.3f %10.2f %13s   %s"
               % (m, rows[m]["mean"], z8, "", "ok" if ok else "MISMATCH"))
     if bad:
-        raise SystemExit("(a)(b) 判决冲突：%s" % bad)
+        raise SystemExit("(a)(b) verdict conflict: %s" % bad)
     z_cl = dict((r[0], r[1]) for r in ours)[N_ALL]
     # 自实现 CL 只在 (b) 出现：它没有"已发表 tau"，(a) 栏留空，
     # 这里打印 n/a 而不是 nan，避免把"不适用"误读成"算不出来"。
-    print("  %-10s %8s %10.2f %13s   (ours, 仅 (b) 有；无已发表 tau)"
+    print("  %-10s %8s %10.2f %13s   (ours; (b) only, no published tau)"
           % ("CL (ours)", "n/a", z_cl, ""))
 
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.5),

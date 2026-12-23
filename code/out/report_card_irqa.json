@@ -36,7 +36,7 @@
     "answered": true,
     "code_url": "https://github.com/wenyang-huang/irqa-audit",
     "data_url": "https://doi.org/10.5281/zenodo.24991825",
-    "seed": 42,
+    "seed": 0,
     "note": "Distance matrices and per-image tau are archived in full; raw images are not archived but downloaded under checksum verification"
   },
   "R7_subjective_reliability": {

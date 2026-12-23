@@ -103,8 +103,8 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 1.95),
                              gridspec_kw=dict(width_ratios=[1.05, 1]))
     strip(axes[0], [t8, t5],
-          ["RetargetMe\n8 op, 37 img", "RetargetMe\n5 op, 37 img"], "(a) RetargetMe")
-    strip(axes[1], [tn], ["NRID\n5 op, 35 img"], "(b) NRID")
+          ["8 operators, 37 images", "5 operators, 37 images"], "(a) RetargetMe")
+    strip(axes[1], [tn], ["5 operators, 35 images"], "(b) NRID")
     fig.subplots_adjust(wspace=0.42)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG, f"fig1_two_library.{ext}"),

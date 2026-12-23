@@ -1,4 +1,5 @@
 # Exact versions used for the byte-identical release artefacts.
+# Combined with Python 3.13.16, the versions below produced the SHA256SUMS hashes.
 #
 # requirements.txt states the *minimum* versions a reproduction needs; this file
 # pins the stack that produced the SHA256SUMS hashes. Use it when you need
@@ -7,7 +8,7 @@
 #
 #     pip install -r requirements-lock.txt
 #
-# python check_reproduction.py explains the difference between the two outcomes.
+# python check_reproduction.py explains the difference between the outcomes.
 # Retested with Python 3.8.1 + numpy 1.24.4 / scipy 1.10.1 / matplotlib 3.7.5:
 # the pipeline runs, every reported quantity matches, and only the hashes of the
 # figures and of the EH diagnostic block move (see README, "Two levels of

@@ -17,6 +17,8 @@ import numpy as np
 import scipy.io as sio
 from scipy.stats import kendalltau
 
+from irqa_report import SEED
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DD = os.path.join(HERE, "..", "data", "retargetme")
 
@@ -125,7 +127,7 @@ def main():
             "answered": True,
             "code_url": "https://github.com/wenyang-huang/irqa-audit",
             "data_url": "https://doi.org/10.5281/zenodo.24991825",
-            "seed": 42,
+            "seed": SEED,
             "note": "Distance matrices and per-image tau are archived in full; raw images are "
                     "not archived but downloaded under checksum verification",
         },

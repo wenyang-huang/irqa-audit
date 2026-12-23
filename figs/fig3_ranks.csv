@@ -1,0 +1,9 @@
+metric,S1_mean_per_image_tau,S2_pooled_tau,S3_pairwise_agreement,S4_top1_agreement
+EMD,1,4,1,1
+SIFTflow,2,1,2,3
+BDS_PM,3,2,3,6
+BDS,4,3,4,5
+BDW,5,5,5,2
+EH,6,6,6,4
+RAND,7,7,7,7
+CL,8,8,8,8

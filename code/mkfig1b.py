@@ -6,7 +6,7 @@
 ------------------------
 逐图 tau 的零分布标准差 sd_null(n) = sqrt(2(2n+5)/(9n(n-1))) 随 n 减小而增大
 （n=8 为 0.289，n=5 为 0.408，比值恒为 1.41）。因此"n 小则 CI 宽"是算术后果，
-不需要实验，画出来会被审稿人判为伪发现。z = tau_mean / (sd_null(n)/sqrt(N))
+不需要实验；直接画 CI 宽度只是零分布标准差的算术结果。z = tau_mean / (sd_null(n)/sqrt(N))
 把这一项除掉了，问的是实质问题：**在这个算子数下，该指标还能不能与随机排序区分**。
 界取 z = 1.96（95% 零分布上界）。早期用 1.645，会把 BDS_PM（n=8 时 z=1.88）判成"过线"，
 与 Tab.3 里 Bonferroni 校正后不显著的判决冲突；1.96 下过线者恰为 EMD 与 SIFTflow，与
@@ -81,7 +81,7 @@ def our_cl_curve():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-ours", action="store_true",
-                    help="只画 8 条已发表指标，不叠加自实现 CL 的虚线对照")
+                    help="plot only the 8 published metrics; omit the dashed line for our CL implementation")
     a = ap.parse_args()
 
     mpl.rcParams.update({

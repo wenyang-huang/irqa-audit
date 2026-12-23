@@ -103,7 +103,8 @@ def nrid_split_half(rng):
     fp = os.path.join(DD, "nrid", "nrid_votes.csv")
     if not os.path.exists(fp):
         raise SystemExit(
-            "缺少 %s\n先运行：python parse_user_study.py（从 user_study.html 解析票数）" % fp)
+            "missing %s\nrun `python parse_user_study.py` first "
+            "(it parses the vote counts from user_study.html)" % fp)
     rows = list(csv.DictReader(open(fp, encoding="utf-8-sig")))
     cols = ["MO", "SCL", "SC", "SM", "WARP"]
     V = np.array([[float(r[c]) for c in cols] for r in rows])

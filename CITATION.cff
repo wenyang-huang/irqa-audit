@@ -1,11 +1,23 @@
 cff-version: 1.2.0
-message: "If you use this package, please cite it as below."
+message: "If you use this software or its derived data, please cite it as below."
+type: software
 title: "IRQA-Benchmark-Audit: protocol-sensitive evaluation of image-retargeting quality metrics"
-version: "1.0.5"
-date-released: "2026-12-12"
+abstract: >-
+  Replication package and reporting standard for a protocol-sensitivity analysis of
+  image-retargeting quality assessment (IRQA). The package provides the analysis
+  pipeline, a reporting standard (R1-R8), implementation checks (L1-L3), an audit
+  tool, and derived numeric tables from RetargetMe and NRID. It does not redistribute
+  the original images or third-party data files.
+version: "1.0.6"
+date-released: "2026-12-21"
 license: MIT
+repository-code: "https://github.com/wenyang-huang/irqa-audit"
 url: "https://github.com/wenyang-huang/irqa-audit"
 doi: "10.5281/zenodo.24991825"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24991825"
+    description: "Concept DOI (all versions)"
 authors:
   - family-names: "Huang"
     given-names: "Wenyang"
@@ -16,6 +28,7 @@ keywords:
   - benchmark
   - reproducibility
   - reporting standard
+  - Kendall rank correlation
 references:
   - type: article
     title: "A Comparative Study of Image Retargeting"

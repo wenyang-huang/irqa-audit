@@ -114,7 +114,7 @@ def main():
         print(f"  L1 pooled pairwise agreement {rec['L1_pooled_agree']:.3f}")
         # 严格轨只回答"是否逐位复现原表"；是否统计一致要看 2 s.e.。
         # 两轨分开显示：原先这里打一个裸 FAIL，与第 5 步 audit 的 L2 PASS 直接冲突，
-        # 审稿人会读成"复现失败"。判定以 audit 的 2 s.e. 轨为准。
+        # 容易被读成"复现失败"；判定以 audit 的 2 s.e. 轨为准。
         d_mean, d_std = abs(t_ref.mean() - pm), abs(t_ref.std() - ps)
         se2 = 2.0 * t_ref.std() / np.sqrt(len(t_ref))
         print(f"  L2 vs subjective (ref)   mean={t_ref.mean():+.3f} std={t_ref.std():.3f}"

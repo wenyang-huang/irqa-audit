@@ -11,6 +11,8 @@ plot against the random null band, (b) operator count *n* → standardised effec
 | `fig1b_opsize_z.pdf` / `.png` | panel (b) on its own, drawn larger | `mkfig1b.py` |
 | `opsize_z_all.csv` | every (n, metric) *z* behind panel (b), published distances vs. our CL | `mkfig1b.py` |
 | `fig1_two_library.pdf` / `.png` | RetargetMe (8 operators) beside NRID (5 operators): same metric, two libraries | `mkfig1.py` |
+| `fig3_bump.pdf` / `.png` | **Figure 3 of the paper.** Rank bump chart of the eight rows across the four aggregation schemes (S1-S4) | `mkfig3_bump.py` |
+| `fig3_ranks.csv` | the ranks behind the bump chart | `mkfig3_bump.py` |
 
 `fig1b_opsize_z.*` is a zoom of `fig1.pdf` panel (b), not a separate analysis.
 `fig1_two_library.*` answers a different question (cross-library comparability) and is

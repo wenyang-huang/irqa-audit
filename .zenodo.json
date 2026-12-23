@@ -1,11 +1,12 @@
 {
   "title": "IRQA-Benchmark-Audit: protocol-sensitive evaluation of image-retargeting quality metrics",
-  "version": "1.0.5",
-  "description": "<p>Replication package and reporting standard for protocol-sensitive evaluation of image-retargeting quality metrics. Contains (i) an implementation-verified CL metric pipeline, (ii) per-image Kendall tau and bootstrap CIs computed on RetargetMe and NRID, (iii) a reporting standard R1-R8 and an implementation-validation scheme L1-L3, and (iv) <code>irqa_report.py</code>, a checker that enforces both. Raw images are not redistributed; <code>fetch_data.py</code> downloads them from the original authors' servers and verifies SHA-256 checksums.</p>",
+  "version": "1.0.6",
+  "description": "<p>Replication package and reporting standard for protocol-sensitive evaluation of image-retargeting quality metrics. Contains (i) an implementation-verified CL metric pipeline, (ii) per-image Kendall tau and bootstrap CIs computed on RetargetMe and NRID, (iii) a reporting standard R1-R8 and an implementation-validation scheme L1-L3, and (iv) <code>irqa_report.py</code>, a checker that enforces both. Raw images are not redistributed; <code>fetch_data.py</code> downloads them from the original authors' servers and verifies SHA-256 checksums. Code is released under the MIT License; derived numeric tables are released under CC BY 4.0 (see <code>LICENSE-DATA</code> and <code>NOTICE.md</code>).</p>",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
   "language": "eng",
+  "notes": "Code: MIT License. Derived numeric data: CC BY 4.0 (LICENSE-DATA). The original RetargetMe and NRID images and third-party .mat files are not redistributed; fetch_data.py re-downloads them from the original authors' servers and checks pinned SHA-256 values. Release package v1.0.6 contains 61 files; SHA256SUMS lists the other 60 entries (18 regenerated artefacts and 42 static files). Concept DOI (all versions): 10.5281/zenodo.24991825.",
   "creators": [
     {
       "name": "Huang, Wenyang",

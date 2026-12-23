@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # One-command reproduction: verify data -> unit tests -> build caches ->
 # reproduce CL -> reliability + standard report -> operator-count curve ->
-# report card + audit -> all three figures.
+# report card + audit -> all three figures and the derived tables.
 #
-# Every artefact in code/out/ and figs/ is regenerated from scratch, so this
-# also passes after `rm -rf code/out figs/*` (see README, "from a clean clone").
+# Every generated artefact in code/out/, figs/ and derived/ is regenerated
+# from scratch, so this also passes after deleting them (see README,
+# "from a clean clone").
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -33,7 +34,7 @@ echo "Using: $PY ($("$PY" -V 2>&1))"
 echo "== [0/6] dependencies =="
 # 慢网可改用镜像（见 README "Slow PyPI"）：
 #   pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-"$PY" -m pip install -q -r requirements.txt
+"$PY" -m pip install -r requirements.txt
 
 echo "== [1/6] data check (if missing, run: $PY fetch_data.py --download) =="
 "$PY" fetch_data.py --check
@@ -62,11 +63,16 @@ echo "== [5/6] report card: reliability -> standard report -> operator curve -> 
 "$PY" make_card.py
 "$PY" irqa_report.py audit --card out/report_card_irqa.json
 
-echo "== [6/6] figures =="
-# (b) 依赖 out/opsize_summary.json（上一步生成）；完整 Fig.1 依赖 out/standard_report.json。
+echo "== [6/6] figures and derived tables =="
+# (b) 依赖 out/opsize_summary.json（上一步生成）；完整 Fig.1 依赖 out/standard_report.json；
+# Fig.3 依赖 out/standard_report.json。
 "$PY" mkfig1b.py
 "$PY" mkfig1_audit.py
 "$PY" mkfig1.py
+"$PY" mkfig3_bump.py
+# 三张派生数值表由 [3/6] 的特征缓存重建；derived/nrid_votes.csv 是转录输入，
+# 不在重建链里（[3/6] 已用 parse_user_study.py --check 逐格对齐）。
+"$PY" export_derived.py
 
 echo
 echo "Done. Artifacts: code/out/*.json, code/out/*.csv, figs/*.pdf"

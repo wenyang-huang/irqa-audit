@@ -67,16 +67,18 @@ def parse(path):
         rows.append((cells[0], votes))
 
     if not rows:
-        raise SystemExit("解析失败：%s 里没有 ID + %d 列票数的行" % (path, len(OPS)))
+        raise SystemExit("parse failed: %s has no row with an ID + %d vote columns"
+                         % (path, len(OPS)))
 
     ids = [r[0] for r in rows]
     if len(set(ids)) != len(ids):
-        raise SystemExit("解析失败：ID 重复，表格结构可能变了")
+        raise SystemExit("parse failed: duplicate IDs; the table structure may have changed")
 
     for iid, votes in rows:
         if sum(votes) != VOTES_PER_ROW:
             raise SystemExit(
-                "解析失败：%s 的票数和为 %d，应为 %d（列可能错位）"
+                "parse failed: vote counts of %s sum to %d, expected %d "
+                "(columns may be misaligned)"
                 % (iid, sum(votes), VOTES_PER_ROW))
     return rows
 
@@ -98,17 +100,18 @@ def check(rows, ref):
         got = list(csv.reader(f))
     hdr, body = got[0], got[1:]
     if hdr != ["id"] + OPS:
-        raise SystemExit("列名不符：%s，应为 %s" % (hdr, ["id"] + OPS))
+        raise SystemExit("column headers differ: got %s, expected %s" % (hdr, ["id"] + OPS))
 
     mine = [[iid] + [str(v) for v in votes] for iid, votes in rows]
     if len(mine) != len(body):
-        raise SystemExit("行数不符：解析 %d 行，参考 %d 行" % (len(mine), len(body)))
+        raise SystemExit("row count differs: parsed %d rows, reference has %d"
+                         % (len(mine), len(body)))
 
     bad = [(a, b) for a, b in zip(mine, body) if a != b]
     if bad:
         for a, b in bad[:5]:
-            print("  差异  解析=%s  参考=%s" % (a, b))
-        raise SystemExit("比对失败：%d 行不一致" % len(bad))
+            print("  difference  parsed=%s  reference=%s" % (a, b))
+        raise SystemExit("comparison failed: %d row(s) differ" % len(bad))
 
     print("check passed: %d rows x %d operators identical to %s"
           % (len(mine), len(OPS), os.path.basename(ref)))
@@ -118,7 +121,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", default=os.path.join(DD, "nrid", "user_study.html"))
     ap.add_argument("--out", default=os.path.join(DD, "nrid", "nrid_votes.csv"))
-    ap.add_argument("--check", metavar="REF", help="与参考答案 CSV 逐格比对")
+    ap.add_argument("--check", metavar="REF",
+                    help="compare cell by cell against the reference CSV")
     a = ap.parse_args()
 
     rows = parse(a.html)
